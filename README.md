@@ -1,0 +1,93 @@
+# Subby
+
+![Subby Full, seen from its starboard side: a submarine with a drafted conning tower and periscope, four portholes, a dive plane, the name SUBBY engraved low on the hull, a rope-band groove on the stern and a three-blade propeller](images/subby_full.png)
+
+**A benchmark part for 4-axis (XYZA) CNC machining.** Subby is a small submarine, like a benchy but for a rotary axis. Each feature tests one behaviour of the machine and its CAM, and most can be checked with calipers, so results can be compared between machines, materials and software versions.
+
+It was designed with and for [OpenChuckCAM](https://github.com/paulhampson/OpenChuckCAM), but the STEP files work with any CAM.
+
+> **Status: proposed design, not yet cut.** The models are complete. The OpenChuckCAM reference project is still being proven, and the G-code from it has open issues (see [Status](#status)). Generated G-code is yours to verify before running it on a machine.
+
+## The two versions
+
+| | Subby Lite | Subby Full |
+| --- | --- | --- |
+| Size | 60 mm long, 28.5 x 24.5 mm body | 70 mm long, 28.5 x 24.5 mm body, 35 mm across the dive planes |
+| Stock | Ø32 round bar | Ø44 round bar |
+| Features | Hull, rope band, keel flat, portholes | Adds conning tower and fairing, periscope, dive planes, propeller and name |
+| Use it for | A first test of simultaneous XYZA motion | The full set |
+
+![Subby Lite](images/subby_lite.png)
+
+## What each feature tests
+
+| Feature | What it tests |
+| --- | --- |
+| Hull, lobed section with concave dips | Simultaneous XYZA motion, A smoothing and reversals, concave gouge protection |
+| Rope band, helical groove on the stern | X and A synchronisation on a steep slope |
+| Keel flat | A measuring datum and A zero |
+| Portholes, 4 to starboard and 1 to port | Radial drilling, X and A position, mirroring |
+| Conning tower and R2.5 fairing | Drafted walls, floors and a tight concave blend |
+| Propeller, three right-hand twisted blades | Swarf on ruled flanks, handedness |
+| Dive planes, 1 mm thick | Thin walls and chatter |
+| Periscope, Ø2 | A slender feature under tool pressure |
+| Name, engraved | Fine detail, curve following, mirroring |
+
+A reversed A direction shows up at once: the propeller's twist flips, the odd porthole moves to the other side, and the name is mirrored.
+
+The full design, dimensions, operations and a results sheet to fill in after a cut are in **[SPEC.md](SPEC.md)**.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `models/subby_full.step`, `models/subby_lite.step` | The canonical models, exact B-rep |
+| `models/subby_*.stl` | Tessellated previews (0.01 mm) |
+| `models/subby_*.ids.json` | Each feature's face and edge IDs, in OpenChuckCAM's importer numbering |
+| `subby_cq.py` | The CadQuery source that builds all of the above |
+| `check_mesh.py` | Checks that every face tessellates as OpenChuckCAM's importer does |
+| `check_surface.py` | Measures the hull against its formula (slow: about 40 minutes) |
+| `build_step_project.py`, `openchuck_project.py` | Build the OpenChuckCAM reference project with `openchuck-cli` |
+| `SPEC.md` | The design specification and results sheet |
+
+## Rebuilding the models
+
+CadQuery needs Python 3.12 (its OpenCASCADE wheels lag the newest Python).
+
+```bash
+uv venv --python 3.12 .venv
+```
+
+```bash
+uv pip install --python .venv -r requirements.txt
+```
+
+```bash
+.venv/bin/python subby_cq.py full lite
+```
+
+On Windows the interpreter is `.venv\Scripts\python.exe`. A build takes one to two minutes per version.
+
+## Building the OpenChuckCAM reference project
+
+You need `openchuck-cli` 0.55.0-rc2 or later and OpenChuckCAM's sample tool library (`testdata/tools/library` in its repository).
+
+```bash
+python build_step_project.py <path to openchuck-cli> <path to tool library> project
+```
+
+This makes one project with a setup for each version, in oak on the Makera Z1 profile. The operations are roughing, simultaneous finishing of the hull, the keel flat, radial drilling of the portholes and, for Full, the tower, name, propeller (swarf on the flanks), dive planes and periscope. Cutting values are plausible starting points, not recommendations.
+
+## Status
+
+- **Facing a STEP part is refused** by OpenChuckCAM 0.55.0-rc2 ([paulhampson/OpenChuckCAM#800](https://github.com/paulhampson/OpenChuckCAM/issues/800)). Until it's fixed, cut and face the bar to length so it ends flush with the hub: 105.96 mm for Full, 95.96 mm for Lite, with 20 mm in the chuck.
+- **Rapid moves remove material** in the simulation of an earlier build ([paulhampson/OpenChuckCAM#801](https://github.com/paulhampson/OpenChuckCAM/issues/801)).
+- **The name** is modelled into the part until OpenChuckCAM can engrave typed text ([paulhampson/OpenChuckCAM#749](https://github.com/paulhampson/OpenChuckCAM/issues/749)).
+- The reference project hasn't yet run cleanly end to end on 0.55.0-rc2, and no part has been cut.
+
+## Licence
+
+- **Designs** (everything in `models/` and `images/`, `SPEC.md` and this README) are licensed under [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). You may cut, share and adapt Subby, including commercially, if you credit "Subby by OpenChuckCAM" and share adapted designs under the same licence.
+- **Code** (`*.py`) is licensed under [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt), like OpenChuckCAM.
+
+`REUSE.toml` records which licence applies to each file.
