@@ -14,7 +14,7 @@ It was designed with and for [OpenChuckCAM](https://github.com/paulhampson/OpenC
 | --- | --- | --- |
 | Size | 60 mm long, 28.5 x 24.5 mm body | 70 mm long, 28.5 x 24.5 mm body, 35 mm across the dive planes |
 | Stock | Ø32 round bar | Ø44 round bar |
-| Features | Hull, rope band, keel flat, portholes | Adds conning tower and fairing, periscope, dive planes, propeller and name |
+| Features | Hull, rope band, keel flat, portholes | Adds conning tower and fairing, periscope, dive planes, propeller, name and tagline |
 | Use it for | A first test of simultaneous XYZA motion | The full set |
 
 ![Subby Lite](images/subby_lite.png)
@@ -32,8 +32,9 @@ It was designed with and for [OpenChuckCAM](https://github.com/paulhampson/OpenC
 | Dive planes, 1 mm thick | Thin walls and chatter |
 | Periscope, Ø2 | A slender feature under tool pressure |
 | Name, engraved | Fine detail, curve following, mirroring |
+| Tagline, "part of OpenChuckCAM" engraved in single-stroke text on the port side | Single-line V engraving at constant depth on a curved surface |
 
-A reversed A direction shows up at once: the propeller's twist flips, the odd porthole moves to the other side, and the name is mirrored.
+A reversed A direction shows up at once: the propeller's twist flips, the odd porthole moves to the other side, and the name and tagline are mirrored.
 
 The full design, dimensions, operations and a results sheet to fill in after a cut are in **[SPEC.md](SPEC.md)**.
 
@@ -70,7 +71,7 @@ On Windows the interpreter is `.venv\Scripts\python.exe`. A build takes one to t
 
 ## Building the OpenChuckCAM reference project
 
-You need `openchuck-cli` 0.55.0-rc2 or later and OpenChuckCAM's sample tool library (`testdata/tools/library` in its repository).
+You need `openchuck-cli` 0.55.0 or later and OpenChuckCAM's sample tool library (`testdata/tools/library` in its repository).
 
 ```bash
 python build_step_project.py <path to openchuck-cli> <path to tool library> project
@@ -80,10 +81,10 @@ This makes one project with a setup for each version, in oak on the Makera Z1 pr
 
 ## Status
 
-- **Facing a STEP part is refused** by OpenChuckCAM 0.55.0-rc2 ([paulhampson/OpenChuckCAM#800](https://github.com/paulhampson/OpenChuckCAM/issues/800)). Until it's fixed, cut and face the bar to length so it ends flush with the hub: 105.96 mm for Full, 95.96 mm for Lite, with 20 mm in the chuck.
+- **Facing a STEP part is refused** by OpenChuckCAM 0.55.0 ([paulhampson/OpenChuckCAM#800](https://github.com/paulhampson/OpenChuckCAM/issues/800)). Until it's fixed, cut and face the bar to length so it ends flush with the hub: 105.96 mm for Full, 95.96 mm for Lite, with 20 mm in the chuck.
 - **Rapid moves remove material** in the simulation of an earlier build ([paulhampson/OpenChuckCAM#801](https://github.com/paulhampson/OpenChuckCAM/issues/801)).
 - **The name** is modelled into the part until OpenChuckCAM can engrave typed text ([paulhampson/OpenChuckCAM#749](https://github.com/paulhampson/OpenChuckCAM/issues/749)).
-- The reference project hasn't yet run cleanly end to end on 0.55.0-rc2, and no part has been cut.
+- The reference project hasn't yet run cleanly end to end on 0.55.0, and no part has been cut.
 
 ## Licence
 

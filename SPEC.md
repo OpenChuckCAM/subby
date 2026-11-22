@@ -7,13 +7,13 @@ Exported from the design document on 14 November 2026. Requirement IDs such as O
 Subby is a small submarine that shows, on one part, how well a 4-axis machine and its CAM cut. Each feature tests one thing, and most can be checked with calipers, so results can be compared between machines and software versions.
 
 - **Subby Lite:** hull, portholes, rope band and keel flat. For a first test.
-- **Subby Full:** adds the propeller, conning tower, fairing, dive planes, periscope and name.
+- **Subby Full:** adds the propeller, conning tower, fairing, dive planes, periscope, name and tagline.
 
 This is a proposed design. The STEP model, made with CadQuery, and its source are in the OpenChuckCAM/subby repository, beside an earlier OpenSCAD trial in OpenChuckCAM's `subby/` folder (not committed), but it has not been cut, and its G-code has open failures. Generated G-code is the user's to verify before running on a machine (NFR-12).
 
 ## Part definition
 
-Subby Full is 70 mm long, 28.5 mm wide and 24.5 mm high at the body, cut from a Ø44 round bar. Lite is 60 mm long, from Ø32. With an end Facing operation the bars are 110 and 100 mm long. On 0.55.0-rc2, which can't face a STEP part (issue paulhampson/OpenChuckCAM#800), they are cut and faced to 105.96 and 95.96 mm, so they end flush with the hub. All sizes are in millimetres.
+Subby Full is 70 mm long, 28.5 mm wide and 24.5 mm high at the body, cut from a Ø44 round bar. Lite is 60 mm long, from Ø32. With an end Facing operation the bars are 110 and 100 mm long. On 0.55.0, which can't face a STEP part (issue paulhampson/OpenChuckCAM#800), they are cut and faced to 105.96 and 95.96 mm, so they end flush with the hub. All sizes are in millimetres.
 
 **Axes.** X runs along the rotary axis from the nose (X 0), away from the chuck. The polar angle θ runs from +Y towards +Z, so θ 90° faces up at A 0 and carries the conning tower.
 
@@ -37,7 +37,7 @@ r(x,\theta) = P(x) + s(x)\,(\cos 2\theta + 1.25\cos 4\theta)
 
 ## Features
 
-Eleven features each test one behaviour, and the nose is part of the hull in Lite. The hull's concave dips are the core XYZA test, because they force the tool axis to turn back as the part rotates.
+Twelve features each test one behaviour, and the nose is part of the hull in Lite. The hull's concave dips are the core XYZA test, because they force the tool axis to turn back as the part rotates.
 
 | Feature | In Lite | Where | Geometry | What it tests |
 | --- | --- | --- | --- | --- |
@@ -51,9 +51,12 @@ Eleven features each test one behaviour, and the nose is part of the hull in Lit
 | Dive planes | No | X 18 to 26, θ 0° and 180° | 1 thick, tips at Y ±17.5 | Thin walls (OI-66), hidden-surface passes (OP-20) |
 | Periscope | No | X 34 on the tower | Ø2 top, 4 tall, up to Z 20 | Slender feature, tool pressure |
 | Name | No | X 24 to 44, θ −45° | "SUBBY", 4 tall, 0.15 deep recess; 60° V on the outlines, 0.18 line width | Fine detail, curve following (OP-08), mirroring |
+| Tagline | No | X 17 to 45, θ −135° | "part of OpenChuckCAM" in a single-stroke font, 1.78 cap height; 60° V groove 0.2 deep (0.23 wide) along each stroke, with the V-bit's cone at each end | Single-line engraving at constant depth on a curved surface, open and closed strokes, plunges and lifts, mirroring |
 | Nose | Yes | X 0.5 to 3 | Nose from its Ø6 flat, normal nearly along X | Behaviour near the axis |
 
-**Mirroring check.** A reversed A direction flips the propeller's twist, moves the odd porthole to the other side and mirrors the name.
+**Mirroring check.** A reversed A direction flips the propeller's twist, moves the odd porthole to the other side and mirrors the name and tagline.
+
+**Tagline.** The model carries the finished grooves, and `subby_full.ids.json` lists their bottom edges as `tagline strokes`: the path a 60° V-bit follows at 0.2 deep. The reference project selects them but has no operation for them yet.
 
 **Propeller clearances.** Each blade spans 81.8° of its 120°, so no blade hides another along the axis. The gap between blades is 7.4 at the hub, enough for the 3 mm tools.
 
@@ -77,7 +80,7 @@ All values use 12,000 rpm in oak, with the ball at 480 mm/min and 0.4 stepover o
 
 **Portholes aren't drilled.** Radial drilling refuses an STL ("add the part as a STEP file"), and OpenSCAD 2021.01 can't export STEP. The holes stay in the model as a gap in the program.
 
-**STEP model.** The canonical file is now STEP, made with CadQuery from the same formulas, so the portholes are true cylinders and the blade flanks are ruled along radial lines. Its project drills the portholes and cuts the flanks with swarf, and is being run on 0.55.0-rc2. The table above is still the 0.44 STL run.
+**STEP model.** The canonical file is now STEP, made with CadQuery from the same formulas, so the portholes are true cylinders and the blade flanks are ruled along radial lines. Its project drills the portholes and cuts the flanks with swarf, and is being run on the 0.55.0 release. The table above is still the 0.44 STL run.
 
 **Long-flute tools.** The nightly judges a finishing pass against the bar's full radius, including the stock in the chuck, so the library's 3 mm ball and 60° V are refused. I added 27 mm and 14 mm flute versions, which must be checked against real tools. Later commits on `main` change this check (paulhampson/OpenChuckCAM#551, paulhampson/OpenChuckCAM#554), so the library tools may work in the next nightly. Facing Full's Ø44 bar also needs a 25 mm flute 6 mm flat, because that end needs 22 mm.
 
@@ -115,6 +118,7 @@ A run passes when every measured value is within its limit and the visual checks
 - [ ] Propeller is right-handed
 - [ ] Odd porthole is at θ 135°
 - [ ] Name reads forwards
+- [ ] Tagline reads forwards on the port side, every stroke the same width
 - [ ] Periscope is intact and straight
 - [ ] No gouges or ridges along the hull dips or the fairing
 - [ ] No chatter on the dive planes
@@ -146,7 +150,7 @@ The STEP route is the main decision, because it unlocks the portholes and swarf 
 3. **Rapids through material.** Raised as paulhampson/OpenChuckCAM#801 for investigation. The Periscope's approach comes down into stock roughing left on the pin, and the Propeller's five rapids round to no material but still count as problems.
 4. **STEP source.** Settled: the canonical file is now STEP, made with CadQuery from the same formulas. Radial drilling and swarf both need it, and OpenSCAD 2021.01 could only export meshes.
 5. **Propeller flank error.** A true helicoid twists 16.6° along each flank. My estimate for a radial tool is ±0.24 mm with a 3 mm cylinder and ±0.08 mm with the tapered ball. Check this against swarf's own report once a STEP model exists.
-6. **Cycle time.** Recommendation: keep Full as the long, complete test and make Lite the under-an-hour check. For both, finish the hull at a 0.6 mm stepover instead of 0.4, which leaves a 0.03 mm scallop with the 3 mm ball, fine in oak. Turn off or limit the hull's hidden-surface passes, which only reach the porthole and groove walls. For Full, use a Ø42 bar instead of Ø44, since the periscope's top is at radius 20. My estimate is about a third off the hull's main passes and a tenth off roughing; the RC2 run will measure it. Main now limits the Z1's A to 1800°/min (paulhampson/OpenChuckCAM#796), which will lengthen A-bound moves in the next release.
+6. **Cycle time.** Recommendation: keep Full as the long, complete test and make Lite the under-an-hour check. For both, finish the hull at a 0.6 mm stepover instead of 0.4, which leaves a 0.03 mm scallop with the 3 mm ball, fine in oak. Turn off or limit the hull's hidden-surface passes, which only reach the porthole and groove walls. For Full, use a Ø42 bar instead of Ø44, since the periscope's top is at radius 20. My estimate is about a third off the hull's main passes and a tenth off roughing; the 0.55.0 run will measure it. From 0.55.0 the Z1's A is limited to 1800°/min (paulhampson/OpenChuckCAM#796), which lengthens A-bound moves.
 7. **Name.** Covered by planned features, so no new issue: paulhampson/OpenChuckCAM#749 (typed text wrapped round the part, engraved by edge following or a V-bit) and paulhampson/OpenChuckCAM#734 (IMP-08, DXF and SVG curves). Until then the name is modelled into the part and engraved on its outlines, only 0.069 mm deep.
 8. **Tab and tailstock.** Is a Ø6 neck stiff enough for the whole cantilevered part in oak? If not, widen the tab or support the hub end.
 9. **Where it lives.** `subby/` now has its own repository, OpenChuckCAM/subby. Adding it to OpenChuckCAM as a reference job needs a decision record, a place under `testdata/`, and golden files if it uses the gates.

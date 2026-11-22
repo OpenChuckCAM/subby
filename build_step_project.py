@@ -63,7 +63,7 @@ def add_sets(project, prefix, model, ids_file):
     ids = {}
     for order, (kind, members) in enumerate(found.items()):
         set_id = stable_id(prefix, "step set", kind)
-        key = "edges" if kind == "name outlines" else "faces"
+        key = "edges" if kind in ("name outlines", "tagline strokes") else "faces"
         write_set(project, set_id, order, f"{prefix} {kind}", model, key, members)
         ids[kind] = set_id
     print(prefix, {k: len(v) for k, v in found.items()})
@@ -86,7 +86,7 @@ def main():
     # A setup's frame starts at the machine's rotary reference point, so the
     # stock starts at X 0 and the part is offset along it; G54 X0 stays at the
     # model's X 0, 16 mm from the jaws. The tab joins the held stock to the
-    # nose's flat. RC2's Facing refuses a STEP part (it checks completion only on
+    # nose's flat. 0.55.0's Facing refuses a STEP part (it checks completion only on
     # exact mesh triangles), so the bar is cut to length: it ends flush with the
     # hub's end flat, at model X 69.956 (Full) or 59.956 (Lite).
     stock = {"full": "cylinder=44,105.956,0", "lite": "cylinder=32,95.956,0"}
