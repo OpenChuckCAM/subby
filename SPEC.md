@@ -1,6 +1,6 @@
 # Subby: a 4th-axis benchy test piece
 
-Exported from the design document on 14 November 2026. Requirement IDs such as OP-05 and NFR-12 are OpenChuckCAM's ([requirements](https://github.com/paulhampson/OpenChuckCAM/blob/main/docs/requirements.md)).
+Exported from the design document on 14 November 2026. Requirement IDs such as OP-05 and NFR-12 are OpenChuckCAM's ([requirements](https://github.com/OpenChuckCAM/OpenChuckCAM/blob/main/docs/requirements.md)).
 
 ## Purpose
 
@@ -13,7 +13,7 @@ This is a proposed design. The STEP model, made with CadQuery, and its source ar
 
 ## Part definition
 
-Subby Full is 70 mm long, 28.5 mm wide and 24.5 mm high at the body, cut from a Ø44 round bar. Lite is 60 mm long, from Ø32. With an end Facing operation the bars are 110 and 100 mm long. On 0.55.0, which can't face a STEP part (issue paulhampson/OpenChuckCAM#800), they are cut and faced to 105.96 and 95.96 mm, so they end flush with the hub. All sizes are in millimetres.
+Subby Full is 70 mm long, 28.5 mm wide and 24.5 mm high at the body, cut from a Ø44 round bar. Lite is 60 mm long, from Ø32. With an end Facing operation the bars are 110 and 100 mm long. On 0.55.0, which can't face a STEP part (issue OpenChuckCAM/OpenChuckCAM#800), they are cut and faced to 105.96 and 95.96 mm, so they end flush with the hub. All sizes are in millimetres.
 
 **Axes.** X runs along the rotary axis from the nose (X 0), away from the chuck. The polar angle θ runs from +Y towards +Z, so θ 90° faces up at A 0 and carries the conning tower.
 
@@ -56,7 +56,7 @@ Twelve features each test one behaviour, and the nose is part of the hull in Lit
 
 **Mirroring check.** A reversed A direction flips the propeller's twist, moves the odd porthole to the other side and mirrors the name and tagline.
 
-**Tagline.** The model carries the finished grooves, and `subby_full.ids.json` lists their bottom edges as `tagline strokes`: the path a 60° V-bit follows at 0.2 deep. The reference project selects them but has no operation for them yet.
+**Tagline.** The model carries the finished grooves, and `subby_full.ids.json` lists their bottom edges as `tagline strokes`: the path a 60° V-bit follows at 0.2 deep. The reference project's Tagline operation follows them with edge following in `engrave` mode at a depth of 0.001 mm, since the depth is measured below the edge and must be above zero: the tip runs 0.001 below the modelled groove, a tenth of the 0.01 tolerance. It hasn't been run yet.
 
 **Propeller clearances.** Each blade spans 81.8° of its 120°, so no blade hides another along the axis. The gap between blades is 7.4 at the hub, enough for the 3 mm tools.
 
@@ -72,6 +72,7 @@ Nightly 0.44.0 (`eaeba831d`) generated these operations from the STL parts. It e
 | 4 | Finish keel flat | `indexed_finishing`, A 180 | 6 mm flat | Under 1 | Under 1 |
 | 5 | Finish tower and fairing | `axial_finishing` | 3 mm ball, long flute | 14 |  |
 | 6 | Engrave the name | `edge_following`, 9 outlines | 60° V, long flute | 2 |  |
+| 6a | Engrave the tagline (STEP project only, not in this run) | `edge_following`, groove bottoms, 0.001 deep | 60° V, long flute |  |  |
 | 7 | Finish propeller | `simultaneous_finishing` | 3 mm ball, long flute | 48 |  |
 | 8 | Finish dive planes | `simultaneous_finishing` | 3 mm ball, long flute | 37 |  |
 | 9 | Finish periscope | `axial_finishing` | Tapered ball r0.5, 5° | 4 |  |
@@ -82,7 +83,7 @@ All values use 12,000 rpm in oak, with the ball at 480 mm/min and 0.4 stepover o
 
 **STEP model.** The canonical file is now STEP, made with CadQuery from the same formulas, so the portholes are true cylinders and the blade flanks are ruled along radial lines. Its project drills the portholes and cuts the flanks with swarf, and is being run on the 0.55.0 release. The table above is still the 0.44 STL run.
 
-**Long-flute tools.** The nightly judges a finishing pass against the bar's full radius, including the stock in the chuck, so the library's 3 mm ball and 60° V are refused. I added 27 mm and 14 mm flute versions, which must be checked against real tools. Later commits on `main` change this check (paulhampson/OpenChuckCAM#551, paulhampson/OpenChuckCAM#554), so the library tools may work in the next nightly. Facing Full's Ø44 bar also needs a 25 mm flute 6 mm flat, because that end needs 22 mm.
+**Long-flute tools.** The nightly judges a finishing pass against the bar's full radius, including the stock in the chuck, so the library's 3 mm ball and 60° V are refused. I added 27 mm and 14 mm flute versions, which must be checked against real tools. Later commits on `main` change this check (OpenChuckCAM/OpenChuckCAM#551, OpenChuckCAM/OpenChuckCAM#554), so the library tools may work in the next nightly. Facing Full's Ø44 bar also needs a 25 mm flute 6 mm flat, because that end needs 22 mm.
 
 ## Results sheet
 
@@ -127,13 +128,13 @@ Also record the machine, firmware, material, software version, cut time and the 
 
 ## Reference project results
 
-The project builds and simulates on nightly 0.44.0, but it isn't ready to cut: the simulation fails on rapids that remove material (paulhampson/OpenChuckCAM#801). Two of the seven G-code files also fail the CLI's checks, which the owner judged expected behaviour. Don't run these programs until paulhampson/OpenChuckCAM#801 is resolved. No results have been checked against a cut part, LinuxCNC or the reversal predictions above, and only the Z1 post was run.
+The project builds and simulates on nightly 0.44.0, but it isn't ready to cut: the simulation fails on rapids that remove material (OpenChuckCAM/OpenChuckCAM#801). Two of the seven G-code files also fail the CLI's checks, which the owner judged expected behaviour. Don't run these programs until OpenChuckCAM/OpenChuckCAM#801 is resolved. No results have been checked against a cut part, LinuxCNC or the reversal predictions above, and only the Z1 post was run.
 
 | Check | Result | Status |
 | --- | --- | --- |
 | OpenSCAD models | Full 37,960 and Lite 23,932 triangles; closed, one piece, bounds as specified | Pass |
 | Deepest overcut in simulation | Full 0.088 mm, Lite 0.051 mm; limit is one 0.1 mm cell | Pass, but the cell can't confirm the 0.01 tolerance |
-| Rapid moves removing material | 7 on Full: Periscope 2 (0.016 and 0.001 mm³), Propeller 5 (rounds to 0.000 mm³) | **Fail** (paulhampson/OpenChuckCAM#801) |
+| Rapid moves removing material | 7 on Full: Periscope 2 (0.016 and 0.001 mm³), Propeller 5 (rounds to 0.000 mm³) | **Fail** (OpenChuckCAM/OpenChuckCAM#801) |
 | `05-subby-full.nc` (hull) replay | Line 222859, `G92.4 A0 S0`: "rotary counter reset is not at a reached declared boundary", at A of about 63,762° | **Expected (owner)** |
 | `07-subby-full.nc` (finishing) checks | 18 lines with F above the limit of 600 (F603 to F857), all in the Propeller; the one I inspected moves only Z and A | **Expected (owner)** |
 | Other five G-code files | Replay matches the toolpath within 0.0009 mm and 0.0005° | Pass |
@@ -147,11 +148,11 @@ The STEP route is the main decision, because it unlocks the portholes and swarf 
 
 1. **G-code failures.** Settled: not problems (owner, 14 Nov 2026). The `G92.4` reset ends each spiral so A doesn't build up, and the F limit follows the machine configuration. The CLI still reports both files as failing its checks.
 2. **Tilt above** **`max_tilt`****.** A 103.1° tilt with `max_tilt` 10 looks at odds with OP-06. It may come from the hidden-surface passes, but that isn't confirmed. A low `max_hidden_lean` may keep them away from the portholes, and is untested.
-3. **Rapids through material.** Raised as paulhampson/OpenChuckCAM#801 for investigation. The Periscope's approach comes down into stock roughing left on the pin, and the Propeller's five rapids round to no material but still count as problems.
+3. **Rapids through material.** Raised as OpenChuckCAM/OpenChuckCAM#801 for investigation. The Periscope's approach comes down into stock roughing left on the pin, and the Propeller's five rapids round to no material but still count as problems.
 4. **STEP source.** Settled: the canonical file is now STEP, made with CadQuery from the same formulas. Radial drilling and swarf both need it, and OpenSCAD 2021.01 could only export meshes.
 5. **Propeller flank error.** A true helicoid twists 16.6° along each flank. My estimate for a radial tool is ±0.24 mm with a 3 mm cylinder and ±0.08 mm with the tapered ball. Check this against swarf's own report once a STEP model exists.
-6. **Cycle time.** Recommendation: keep Full as the long, complete test and make Lite the under-an-hour check. For both, finish the hull at a 0.6 mm stepover instead of 0.4, which leaves a 0.03 mm scallop with the 3 mm ball, fine in oak. Turn off or limit the hull's hidden-surface passes, which only reach the porthole and groove walls. For Full, use a Ø42 bar instead of Ø44, since the periscope's top is at radius 20. My estimate is about a third off the hull's main passes and a tenth off roughing; the 0.55.0 run will measure it. From 0.55.0 the Z1's A is limited to 1800°/min (paulhampson/OpenChuckCAM#796), which lengthens A-bound moves.
-7. **Name.** Covered by planned features, so no new issue: paulhampson/OpenChuckCAM#749 (typed text wrapped round the part, engraved by edge following or a V-bit) and paulhampson/OpenChuckCAM#734 (IMP-08, DXF and SVG curves). Until then the name is modelled into the part and engraved on its outlines, only 0.069 mm deep.
+6. **Cycle time.** Recommendation: keep Full as the long, complete test and make Lite the under-an-hour check. For both, finish the hull at a 0.6 mm stepover instead of 0.4, which leaves a 0.03 mm scallop with the 3 mm ball, fine in oak. Turn off or limit the hull's hidden-surface passes, which only reach the porthole and groove walls. For Full, use a Ø42 bar instead of Ø44, since the periscope's top is at radius 20. My estimate is about a third off the hull's main passes and a tenth off roughing; the 0.55.0 run will measure it. From 0.55.0 the Z1's A is limited to 1800°/min (OpenChuckCAM/OpenChuckCAM#796), which lengthens A-bound moves.
+7. **Name.** Covered by planned features, so no new issue: OpenChuckCAM/OpenChuckCAM#749 (typed text wrapped round the part, engraved by edge following or a V-bit) and OpenChuckCAM/OpenChuckCAM#734 (IMP-08, DXF and SVG curves). Until then the name is modelled into the part and engraved on its outlines, only 0.069 mm deep.
 8. **Tab and tailstock.** Is a Ø6 neck stiff enough for the whole cantilevered part in oak? If not, widen the tab or support the hub end.
 9. **Where it lives.** `subby/` now has its own repository, OpenChuckCAM/subby. Adding it to OpenChuckCAM as a reference job needs a decision record, a place under `testdata/`, and golden files if it uses the gates.
 10. **Licence and name.** Settled: the designs (models, spec and images) are CC BY-SA 4.0, and the code is AGPL-3.0-or-later, like OpenChuckCAM. The name stays Subby.

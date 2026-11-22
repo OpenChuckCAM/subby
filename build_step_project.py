@@ -34,6 +34,10 @@ DRILL = dict(feed=120.0, plunge_feed=120.0, peck_depth=1.0)
 FLANK = dict(feed=360.0, plunge_feed=100.0, tolerance=0.01)
 NAME = dict(feed=240.0, plunge_feed=100.0, stepover=0.1, tolerance=0.01, mode="engrave",
             line_width=0.18)
+# The tagline's edges are its groove bottoms, already 0.2 deep. Edge following
+# puts the tip a depth below the edge and needs a depth above zero, so the tip
+# runs 0.001 below the modelled groove.
+TAGLINE = dict(feed=240.0, plunge_feed=100.0, tolerance=0.01, mode="engrave", depth=0.001)
 
 
 def write_set(project, set_id, order, name, model, key, members):
@@ -113,6 +117,7 @@ def main():
             steps += [
                 ("Tower and fairing", "axial_finishing", ball, ["tower"], FINE, RPM),
                 ("Name", "edge_following", vee, ["name outlines"], NAME, RPM),
+                ("Tagline", "edge_following", vee, ["tagline strokes"], TAGLINE, RPM),
                 ("Propeller flanks", "swarf", taper, ["propeller flanks"], FLANK, RPM),
                 ("Propeller tips", "simultaneous_finishing", ball, ["propeller tips"], HULL, RPM),
                 ("Dive planes", "simultaneous_finishing", ball, ["planes"], HULL, RPM),

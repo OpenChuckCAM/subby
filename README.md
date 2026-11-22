@@ -4,7 +4,7 @@
 
 **A benchmark part for 4-axis (XYZA) CNC machining.** Subby is a small submarine, like a benchy but for a rotary axis. Each feature tests one behaviour of the machine and its CAM, and most can be checked with calipers, so results can be compared between machines, materials and software versions.
 
-It was designed with and for [OpenChuckCAM](https://github.com/paulhampson/OpenChuckCAM), but the STEP files work with any CAM.
+It was designed with and for [OpenChuckCAM](https://github.com/OpenChuckCAM/OpenChuckCAM), but the STEP files work with any CAM.
 
 > **Status: proposed design, not yet cut.** The models are complete. The OpenChuckCAM reference project is still being proven, and the G-code from it has open issues (see [Status](#status)). Generated G-code is yours to verify before running it on a machine.
 
@@ -77,13 +77,13 @@ You need `openchuck-cli` 0.55.0 or later and OpenChuckCAM's sample tool library 
 python build_step_project.py <path to openchuck-cli> <path to tool library> project
 ```
 
-This makes one project with a setup for each version, in oak on the Makera Z1 profile. The operations are roughing, simultaneous finishing of the hull, the keel flat, radial drilling of the portholes and, for Full, the tower, name, propeller (swarf on the flanks), dive planes and periscope. Cutting values are plausible starting points, not recommendations.
+This makes one project with a setup for each version, in oak on the Makera Z1 profile. The operations are roughing, simultaneous finishing of the hull, the keel flat, radial drilling of the portholes and, for Full, the tower, name, tagline, propeller (swarf on the flanks), dive planes and periscope. Cutting values are plausible starting points, not recommendations.
 
 ## Status
 
-- **Facing a STEP part is refused** by OpenChuckCAM 0.55.0 ([paulhampson/OpenChuckCAM#800](https://github.com/paulhampson/OpenChuckCAM/issues/800)). Until it's fixed, cut and face the bar to length so it ends flush with the hub: 105.96 mm for Full, 95.96 mm for Lite, with 20 mm in the chuck.
-- **Rapid moves remove material** in the simulation of an earlier build ([paulhampson/OpenChuckCAM#801](https://github.com/paulhampson/OpenChuckCAM/issues/801)).
-- **The name** is modelled into the part until OpenChuckCAM can engrave typed text ([paulhampson/OpenChuckCAM#749](https://github.com/paulhampson/OpenChuckCAM/issues/749)).
+- **Facing a STEP part is refused** by OpenChuckCAM 0.55.0 ([OpenChuckCAM/OpenChuckCAM#800](https://github.com/OpenChuckCAM/OpenChuckCAM/issues/800)). Until it's fixed, cut and face the bar to length so it ends flush with the hub: 105.96 mm for Full, 95.96 mm for Lite, with 20 mm in the chuck.
+- **Rapid moves remove material** in the simulation of an earlier build ([OpenChuckCAM/OpenChuckCAM#801](https://github.com/OpenChuckCAM/OpenChuckCAM/issues/801)).
+- **The name** is modelled into the part until OpenChuckCAM can engrave typed text ([OpenChuckCAM/OpenChuckCAM#749](https://github.com/OpenChuckCAM/OpenChuckCAM/issues/749)).
 - The reference project hasn't yet run cleanly end to end on 0.55.0, and no part has been cut.
 
 ## Licence
