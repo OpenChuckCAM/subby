@@ -37,7 +37,8 @@ NAME = dict(feed=240.0, plunge_feed=100.0, stepover=0.1, tolerance=0.01, mode="e
 # The tagline's edges are its groove bottoms, already 0.2 deep. Edge following
 # puts the tip a depth below the edge and needs a depth above zero, so the tip
 # runs 0.001 below the modelled groove.
-TAGLINE = dict(feed=240.0, plunge_feed=100.0, tolerance=0.01, mode="engrave", depth=0.001)
+TAGLINE = dict(feed=240.0, plunge_feed=100.0, stepover=0.1, tolerance=0.01, mode="engrave",
+               depth=0.001)
 
 
 def write_set(project, set_id, order, name, model, key, members):
