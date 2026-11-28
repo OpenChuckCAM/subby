@@ -5,11 +5,13 @@ X runs along the rotary axis from the nose, away from the chuck. The polar angle
 theta runs from +Y towards +Z, so theta 90 faces up at A 0. Millimetres. The
 retaining tab belongs to the setup, not to this model.
 
-    python subby_cq.py [full|lite ...]
+    python subby_cq.py [full|lite ...] [--lines] [--out FOLDER]
 
 writes models/subby_<version>.step, a preview models/subby_<version>.stl and
 models/subby_<version>.ids.json: the face and edge IDs of each feature, numbered as
 OpenChuckCAM's importer numbers them (TopExp order of the file as read back).
+--lines draws Full's tagline as curves on the hull instead of cutting its
+grooves; --out writes into FOLDER instead of models/.
 """
 import json
 import math
@@ -18,6 +20,7 @@ from pathlib import Path
 
 import cadquery as cq
 from OCP.BRepBuilderAPI import BRepBuilderAPI_NurbsConvert
+from OCP.BRepOffsetAPI import BRepOffsetAPI_NormalProjection
 from OCP.BRep import BRep_Tool
 from OCP.STEPControl import STEPControl_Reader
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
@@ -196,6 +199,8 @@ def name_recess(end_x):
 
 TAG_TEXT, TAG_T, TAG_X0, TAG_X1, TAG_DEPTH = "part of OpenChuckCAM", 225.0, 17.0, 45.0, 0.2
 TAG_HALF = math.radians(30)  # 60 degree V
+TAG_FLAT = 0.1  # the library V-bit's flat tip
+TAG_STYLE = "groove"  # or "lines": strokes drawn on the hull, cut only by the CAM
 
 # Glyphs in cap heights: x-height 0.62, descender -0.3. A stroke is a list of
 # segments, ("L", (u0, v0), (u1, v1)) or ("E", (cu, cv), ru, rv, a0, a1) for an
@@ -283,9 +288,10 @@ def tag_runs(strokes):
             yield run, i == 0, i == len(runs) - 1
 
 
-def tagline(end_x):
-    """The V grooves, one sweep per stroke, with a half cone at each open end
-    where the V-bit plunges and lifts."""
+def tag_paths(end_x):
+    """The tagline's runs as (path, aux, first, last): path along the bottom
+    of the groove (TAG_DEPTH below the hull), aux 1 mm above it to set which
+    way is out."""
     strokes, length = tag_layout()
     cap = (TAG_X1 - TAG_X0) / length
     r0 = hull_r(32.0, math.radians(TAG_T), end_x)
@@ -303,8 +309,21 @@ def tagline(end_x):
             return cq.Edge.makeSpline(p[:-1], periodic=True)
         return cq.Edge.makeSpline(p)
 
-    top = TAG_DEPTH + 0.3  # the V reaches 0.3 above the surface
-    wide = top * math.tan(TAG_HALF)
+    for run, first, last in tag_runs(strokes):
+        pts = [tag_points(seg) for seg in run]
+        yield (cq.Wire.assembleEdges([edge(q, 0) for q in pts]),
+               cq.Wire.assembleEdges([edge(q, 1) for q in pts]),
+               cq.Wire.assembleEdges([edge(q, TAG_DEPTH) for q in pts]), first, last)
+
+
+def tagline(end_x):
+    """The grooves, one sweep per stroke, with a half cone at each open end
+    where the V-bit plunges and lifts. The section is the V-bit's: 60 degrees
+    with a TAG_FLAT flat at the bottom, split down its middle so the groove
+    keeps a centre line for edge following."""
+    top = TAG_DEPTH + 0.3  # the groove reaches 0.3 above the surface
+    half_flat = TAG_FLAT / 2
+    wide = half_flat + top * math.tan(TAG_HALF)
 
     def frame(path, aux, at):
         p, tangent = path.positionAt(at), path.tangentAt(at)
@@ -313,13 +332,11 @@ def tagline(end_x):
         return p, tangent, n, tangent.cross(n).normalized()
 
     cuts = []
-    for run, first, last in tag_runs(strokes):
-        pts = [tag_points(seg) for seg in run]
-        path = cq.Wire.assembleEdges([edge(q, 0) for q in pts])
-        aux = cq.Wire.assembleEdges([edge(q, 1) for q in pts])
+    for path, aux, _, first, last in tag_paths(end_x):
         p, tangent, n, side = frame(path, aux, 0)
-        vee = cq.Wire.makePolygon([p, p + n * top + side * wide, p + n * top - side * wide], close=True)
-        groove = cq.Solid.sweep(vee, [], path, True, False, aux, "transformed")
+        section = cq.Wire.makePolygon([p, p + side * half_flat, p + n * top + side * wide,
+                                       p + n * top - side * wide, p - side * half_flat], close=True)
+        groove = cq.Solid.sweep(section, [], path, True, False, aux, "transformed")
         cuts.append(groove)
         if path.IsClosed():
             continue
@@ -331,17 +348,36 @@ def tagline(end_x):
         ends += [(path.endPoint(), path.tangentAt(1))]
         for end, out in ends:
             cap_face = min(caps, key=lambda f: (f.Center() - end).Length)
-            corners = sorted((v.toTuple() for v in cap_face.Vertices()), key=lambda q: (V(*q) - end).Length)
-            apex, b1, b2 = (V(*q) for q in corners)
-            mid = (b1 + b2) * 0.5
-            half = cq.Face.makeFromWires(cq.Wire.makePolygon([apex, mid, b1], close=True))
-            cone = cq.Solid.revolve(half, 180, apex, mid)
-            if (cone.Center() - apex).dot(out) < 0:
-                cone = cq.Solid.revolve(half, -180, apex, mid)
+            corners = sorted((V(*v.toTuple()) for v in cap_face.Vertices()),
+                             key=lambda q: (q - end).Length)
+            centre, bottom, tops = corners[0], corners[1], corners[3:]
+            near = min(tops, key=lambda q: (q - bottom).Length)
+            mid = (tops[0] + tops[1]) * 0.5
+            half = cq.Face.makeFromWires(cq.Wire.makePolygon([centre, bottom, near, mid], close=True))
+            cone = cq.Solid.revolve(half, 180, centre, mid)
+            if (cone.Center() - centre).dot(out) < 0:
+                cone = cq.Solid.revolve(half, -180, centre, mid)
             # As a B-spline: the hull meets an exact cone in edges too loose
             # (up to 0.009) for the importer's 0.01 tessellation.
             cuts.append(cq.Solid(BRepBuilderAPI_NurbsConvert(cone.wrapped, True).Shape()))
     return cuts
+
+
+def tagline_lines(part, end_x):
+    """The part with the tagline as curves lying on the hull, for edge
+    following to cut: each stroke projected along the surface normal onto the
+    mid-body face. They are free edges beside the solid, not edges of its
+    faces: an open curve inside a face doesn't survive the STEP writer, and
+    OpenChuckCAM 0.55.0 follows an edge with no faces like any other."""
+    face = max((f for f in part.Faces() if f.geomType() == "EXTRUSION"),
+               key=lambda f: f.Area())
+    edges = []
+    for _, _, on_surface, _, _ in tag_paths(end_x):
+        projection = BRepOffsetAPI_NormalProjection(face.wrapped)
+        projection.Add(on_surface.wrapped)
+        projection.Build()
+        edges += cq.Shape.cast(projection.Shape()).Edges()
+    return cq.Compound.makeCompound([part, *edges])
 
 
 def tower_fillet_edges(shape):
@@ -365,10 +401,17 @@ def build(version):
     if version == "full":
         cuts.append(name_recess(end_x))
     part = part.cut(*cuts).clean()
-    if version == "full":
+    if version == "full" and TAG_STYLE == "lines":
+        part = tagline_lines(part, end_x)
+    elif version == "full":
+        # One at a time: fused all at once, most of the flat-bottomed grooves
+        # are lost.
         grooves = tagline(end_x)
+        tool = grooves[0]
+        for groove in grooves[1:]:
+            tool = tool.fuse(groove)
         # clean() here merges faces into an invalid shape, so the cut stays as made.
-        part = part.cut(grooves[0].fuse(*grooves[1:]))
+        part = part.cut(tool)
     return part, end_x
 
 
@@ -411,7 +454,8 @@ def classify_face(face, end_x):
     if 22 < bb.xmin and bb.xmax < 46 and 290 < t_c < 340 and bb.xlen < 6:
         return "name"
     if 15 < bb.xmin and bb.xmax < 47 and 205 < t_c < 245 and bb.xlen < 4:
-        return "tagline"
+        # Lines leave the hull whole: what they close off is still hull.
+        return "hull" if TAG_STYLE == "lines" else "tagline"
     return "hull"
 
 
@@ -437,10 +481,18 @@ def ids(path, end_x):
         around = {by_index[faces.FindIndex(f) - 1] for f in owners.FindFromIndex(i)}
         if around == {"name", "hull"}:
             outline.append(edges.FindIndex(edge) - 1)
-        elif around == {"tagline"} and not BRep_Tool.Degenerated_s(TopoDS.Edge_s(edge)):
+        elif BRep_Tool.Degenerated_s(TopoDS.Edge_s(edge)):
+            continue
+        elif TAG_STYLE == "lines" and not around:
+            strokes.append(edges.FindIndex(edge) - 1)  # a free tagline curve
+        elif TAG_STYLE != "lines" and around == {"tagline"}:
+            # The centre line of a groove's flat: between two faces at the
+            # engraving depth that meet without a turn.
             c = cq.Edge(edge).positionAt(0.5, "parameter")
             t = math.atan2(c.z, c.y)
-            if abs(hull_r(c.x, t, end_x) - math.hypot(c.y, c.z) - TAG_DEPTH) < 0.01:
+            sides = [cq.Face(f).normalAt(c) for f in owners.FindFromIndex(i)]
+            flat = len(sides) == 2 and sides[0].dot(sides[1]) > math.cos(math.radians(5))
+            if flat and abs(hull_r(c.x, t, end_x) - math.hypot(c.y, c.z) - TAG_DEPTH) < 0.01:
                 strokes.append(edges.FindIndex(edge) - 1)
     if outline:
         kinds["name outlines"] = sorted(outline)
@@ -449,16 +501,26 @@ def ids(path, end_x):
     return {k: sorted(v) for k, v in sorted(kinds.items())}, faces.Extent(), edges.Extent()
 
 
-def main(versions):
-    for version in versions:
+def main(args):
+    """[full|lite ...] [--lines] [--out FOLDER]"""
+    global TAG_STYLE
+    out = MODELS
+    if "--out" in args:
+        at = args.index("--out")
+        out = Path(args[at + 1])
+        args = args[:at] + args[at + 2:]
+    if "--lines" in args:
+        TAG_STYLE = "lines"
+        args = [a for a in args if a != "--lines"]
+    for version in args or ["full", "lite"]:
         part, end_x = build(version)
-        MODELS.mkdir(exist_ok=True)
-        step = MODELS / f"subby_{version}.step"
+        out.mkdir(exist_ok=True)
+        step = out / f"subby_{version}.step"
         cq.exporters.export(part, str(step))
-        cq.exporters.export(part, str(MODELS / f"subby_{version}.stl"), tolerance=0.01,
+        cq.exporters.export(part, str(out / f"subby_{version}.stl"), tolerance=0.01,
                             angularTolerance=0.1)
         found, n_faces, n_edges = ids(step, end_x)
-        (MODELS / f"subby_{version}.ids.json").write_text(json.dumps(found, indent=1), encoding="utf-8")
+        (out / f"subby_{version}.ids.json").write_text(json.dumps(found, indent=1), encoding="utf-8")
         bb = part.BoundingBox()
         print(f"{version}: valid {part.isValid()}, volume {part.Volume():.1f} mm3, "
               f"X {bb.xmin:.3f} to {bb.xmax:.3f}, Y {bb.ymin:.3f} to {bb.ymax:.3f}, "
@@ -467,4 +529,4 @@ def main(versions):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["full", "lite"])
+    main(sys.argv[1:])

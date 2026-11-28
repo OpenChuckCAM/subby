@@ -67,7 +67,7 @@ uv pip install --python .venv -r requirements.txt
 .venv/bin/python subby_cq.py full lite
 ```
 
-On Windows the interpreter is `.venv\Scripts\python.exe`. A build takes one to two minutes per version.
+On Windows the interpreter is `.venv\Scripts\python.exe`. A build takes one to three minutes per version. `--lines` builds the tagline as lines on the hull instead of grooves, and `--out FOLDER` writes the files somewhere other than `models/`; see the tagline notes in [SPEC.md](SPEC.md).
 
 ## Building the OpenChuckCAM reference project
 

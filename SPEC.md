@@ -51,12 +51,14 @@ Twelve features each test one behaviour, and the nose is part of the hull in Lit
 | Dive planes | No | X 18 to 26, θ 0° and 180° | 1 thick, tips at Y ±17.5 | Thin walls (OI-66), hidden-surface passes (OP-20) |
 | Periscope | No | X 34 on the tower | Ø2 top, 4 tall, up to Z 20 | Slender feature, tool pressure |
 | Name | No | X 24 to 44, θ −45° | "SUBBY", 4 tall, 0.15 deep recess; 60° V on the outlines, 0.18 line width | Fine detail, curve following (OP-08), mirroring |
-| Tagline | No | X 17 to 45, θ −135° | "part of OpenChuckCAM" in a single-stroke font, 1.78 cap height; 60° V groove 0.2 deep (0.23 wide) along each stroke, with the V-bit's cone at each end | Single-line engraving at constant depth on a curved surface, open and closed strokes, plunges and lifts, mirroring |
+| Tagline | No | X 17 to 45, θ −135° | "part of OpenChuckCAM" in a single-stroke font, 1.78 cap height; 60° V groove 0.2 deep with a 0.1 flat bottom (0.33 wide), the section the library V-bit cuts, along each stroke, with the bit's cone at each end | Single-line engraving at constant depth on a curved surface, open and closed strokes, plunges and lifts, mirroring |
 | Nose | Yes | X 0.5 to 3 | Nose from its Ø6 flat, normal nearly along X | Behaviour near the axis |
 
 **Mirroring check.** A reversed A direction flips the propeller's twist, moves the odd porthole to the other side and mirrors the name and tagline.
 
-**Tagline.** The model carries the finished grooves, and `subby_full.ids.json` lists their bottom edges as `tagline strokes`: the path a 60° V-bit follows at 0.2 deep. The reference project's Tagline operation follows them with edge following in `engrave` mode at a depth of 0.001 mm, since the depth is measured below the edge and must be above zero: the tip runs 0.001 below the modelled groove, a tenth of the 0.01 tolerance. It needs a stepover (0.1), like the name, because the 60° V has no cutting data for oak. On 0.55.0 it makes 46 chains (42 open, 4 closed) in 5,115 moves and removes 3 mm³. A run of Rough, the mid-body hull face only (exact contact off, to keep it under half an hour) and Tagline simulated within ±0.1 mm along the tagline except at the sharp inside corners of the M, where it overcuts up to 0.121 mm (19 samples): the library V has a 0.1 mm flat tip, and the modelled groove comes to a sharp bottom. The full project wasn't simulated: its Hull operation, with exact contact on, ran for more than an hour without finishing.
+**Tagline.** The model carries the finished grooves. Each groove's flat bottom is split down its middle, and `subby_full.ids.json` lists those centre lines as `tagline strokes`: the path the V-bit's tip follows. The reference project's Tagline operation follows them with edge following in `engrave` mode at a depth of 0.001 mm, since the depth is measured below the edge and must be above zero: the tip runs 0.001 below the modelled groove, a tenth of the 0.01 tolerance. The centre line lies between two faces that meet without a turn, so its edge set keeps tangent edges. The operation needs a stepover (0.1), like the name, because the 60° V has no cutting data for oak. On 0.55.0 it makes 99 chains (97 open, 2 closed) in 2,774 moves and removes 3 mm³. A run of Rough, the mid-body hull face only (exact contact off, to keep it under half an hour) and Tagline simulated with no overcut on the tagline; its one overcut, 0.114 mm, is on the hull above it, from the Hull pass. The full project wasn't simulated: its Hull operation, with exact contact on, ran for more than an hour without finishing.
+
+**Tagline as lines.** `subby_cq.py --lines` builds the tagline instead as 40 curves lying on the hull, beside the solid, with no grooves; edge following cuts them the full 0.2 deep, in 30 chains and 1,464 moves on 0.55.0. That is how engraved text is normally cut, but 0.55.0 compares the cut with the model and reports every stroke as an overcut (up to 0.162 mm, 1,446 samples), so the grooved model is the one shipped until OpenChuckCAM can simulate an engraving as intended.
 
 **Propeller clearances.** Each blade spans 81.8° of its 120°, so no blade hides another along the axis. The gap between blades is 7.4 at the hub, enough for the 3 mm tools.
 
@@ -72,7 +74,7 @@ Nightly 0.44.0 (`eaeba831d`) generated these operations from the STL parts. It e
 | 4 | Finish keel flat | `indexed_finishing`, A 180 | 6 mm flat | Under 1 | Under 1 |
 | 5 | Finish tower and fairing | `axial_finishing` | 3 mm ball, long flute | 14 |  |
 | 6 | Engrave the name | `edge_following`, 9 outlines | 60° V, long flute | 2 |  |
-| 6a | Engrave the tagline (STEP project only, not in this run) | `edge_following`, groove bottoms, 0.001 deep | 60° V, long flute |  |  |
+| 6a | Engrave the tagline (STEP project only, not in this run) | `edge_following`, groove centre lines, 0.001 deep | 60° V, long flute |  |  |
 | 7 | Finish propeller | `simultaneous_finishing` | 3 mm ball, long flute | 48 |  |
 | 8 | Finish dive planes | `simultaneous_finishing` | 3 mm ball, long flute | 37 |  |
 | 9 | Finish periscope | `axial_finishing` | Tapered ball r0.5, 5° | 4 |  |
