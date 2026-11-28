@@ -13,6 +13,7 @@ OpenChuckCAM's importer numbers them (TopExp order of the file as read back).
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -21,6 +22,8 @@ from OCP.STEPControl import STEPControl_Reader
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
 from OCP.TopExp import TopExp
 from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape, TopTools_IndexedMapOfShape
+
+from version_mark import is_mark_face, stamp
 
 HERE = Path(__file__).resolve().parent
 MODELS = HERE / "models"
@@ -224,6 +227,8 @@ def classify_face(face, end_x):
     c = face.Center()
     kind = face.geomType()
     r_c = math.hypot(c.y, c.z)
+    if is_mark_face(bb, math.degrees(math.atan2(c.z, c.y)) % 360):
+        return "version"
     if bb.xmin >= BLADE_X0 - 0.05 and bb.xmax <= BLADE_X1 + 0.05 and bb.xlen < 8.5 and r_c > 5.05:
         tip = abs(r_c - 9.0) < 0.6 and kind != "PLANE"
         end = kind == "PLANE"
@@ -278,6 +283,9 @@ def ids(path, end_x):
 def main(versions):
     for version in versions:
         part, end_x = build(version)
+        label = os.environ.get("SUBBY_VERSION")  # a release build engraves its version
+        if label:
+            part = stamp(part, label, end_x, hull_r)
         MODELS.mkdir(exist_ok=True)
         step = MODELS / f"subby_{version}.step"
         cq.exporters.export(part, str(step))
