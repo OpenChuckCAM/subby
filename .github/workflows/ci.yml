@@ -28,6 +28,26 @@ jobs:
       - name: Python errors
         run: pip install ruff && ruff check --select E9,F63,F7,F82 .
 
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: CHANGELOG.md has an Unreleased section
+        run: grep -q '^## \[Unreleased\]' CHANGELOG.md
+      - name: Design, model and build changes are in the changelog
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          echo "$changed"
+          if echo "$changed" | grep -Eq '^(subby_cq\.py|version_mark\.py|build_step_project\.py|openchuck_project\.py|models/)'; then
+            echo "$changed" | grep -qx 'CHANGELOG.md' || {
+              echo "::error::Add an entry under [Unreleased] in CHANGELOG.md (see CONTRIBUTING.md)"
+              exit 1
+            }
+          fi
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -57,6 +77,9 @@ jobs:
         run: |
           python check_mesh.py models/subby_${{ matrix.version }}.step | tee mesh.log
           grep -q ", 0 without a tessellation" mesh.log
+
+      - name: Nothing intrudes on the version mark's keep-out zone
+        run: python check_keepout.py ${{ matrix.version }}
 
       - name: The version mark is in the face IDs
         run: |

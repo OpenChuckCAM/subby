@@ -44,6 +44,17 @@ def _letters(label, end_x, hull_r):
     return text.cut(inner)
 
 
+KEEPOUT_MARGIN = 1.0
+
+
+def keepout_zone():
+    """The region reserved for the mark: its span in X and its height in Z, plus a
+    margin, on the +Y side of the axis. Nothing but plain hull may be in it."""
+    h = MARK_HEIGHT / 2 + KEEPOUT_MARGIN
+    return cq.Solid.makeBox(MARK_X1 - MARK_X0 + 2 * KEEPOUT_MARGIN, 25.0, 2 * h,
+                            pnt=V(MARK_X0 - KEEPOUT_MARGIN, 5.0, -h))
+
+
 def stamp(part, label, end_x, hull_r):
     """Return part with label engraved into the hull."""
     return part.cut(_letters(label, end_x, hull_r)).clean()

@@ -7,7 +7,7 @@ SPDX-FileCopyrightText = "2026 Paul Hampson"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
-path = ["requirements.txt", ".gitignore", "REUSE.toml", "*.py", ".github/**"]
+path = ["requirements.txt", ".gitignore", "REUSE.toml", "*.py", ".github/**", "CLAUDE.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Paul Hampson"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
