@@ -9,7 +9,7 @@ Subby is a small submarine that shows, on one part, how well a 4-axis machine an
 - **Subby Lite:** hull, portholes, rope band and keel flat. For a first test.
 - **Subby Full:** adds the propeller, conning tower, fairing, dive planes, periscope, name and tagline.
 
-This is a proposed design. The STEP model, made with CadQuery, and its source are in the OpenChuckCAM/subby repository, beside an earlier OpenSCAD trial in OpenChuckCAM's `subby/` folder (not committed), but it has not been cut, and its G-code has open failures. Generated G-code is the user's to verify before running on a machine (NFR-12).
+This is a proposed design. The STEP model, made with CadQuery, and its source are in the OpenChuckCAM/subby repository, but it has not been cut, and its G-code has open failures. Generated G-code is the user's to verify before running on a machine (NFR-12).
 
 ## Part definition
 
