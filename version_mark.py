@@ -56,8 +56,12 @@ def keepout_zone():
 
 
 def stamp(part, label, end_x, hull_r):
-    """Return part with label engraved into the hull."""
-    return part.cut(_letters(label, end_x, hull_r)).clean()
+    """Return part with label engraved into the hull.
+
+    No clean() after the cut: it merges faces elsewhere on the part, such as the
+    split flat bottoms of the tagline grooves, whose centre lines edge following
+    needs."""
+    return part.cut(_letters(label, end_x, hull_r))
 
 
 def is_mark_face(bb, t_c):

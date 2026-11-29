@@ -25,6 +25,8 @@ doesn't is a patch. The rules for keeping it are in [CONTRIBUTING.md](CONTRIBUTI
 
 ### Changed
 
+- Release builds no longer run a clean-up pass after engraving the version, which merged the
+  tagline grooves' split floors and lost 8 of their 107 centre lines.
 - The reference project targets OpenChuckCAM 0.55.0, and links follow its move to
   `OpenChuckCAM/OpenChuckCAM`.
 
