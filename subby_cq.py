@@ -15,6 +15,7 @@ grooves; --out writes into FOLDER instead of models/.
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -27,6 +28,8 @@ from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
 from OCP.TopExp import TopExp
 from OCP.TopoDS import TopoDS
 from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape, TopTools_IndexedMapOfShape
+
+from version_mark import is_mark_face, stamp
 
 HERE = Path(__file__).resolve().parent
 MODELS = HERE / "models"
@@ -430,6 +433,8 @@ def classify_face(face, end_x):
     c = face.Center()
     kind = face.geomType()
     r_c = math.hypot(c.y, c.z)
+    if is_mark_face(bb, math.degrees(math.atan2(c.z, c.y)) % 360):
+        return "version"
     if bb.xmin >= BLADE_X0 - 0.05 and bb.xmax <= BLADE_X1 + 0.05 and bb.xlen < 8.5 and r_c > 5.05:
         tip = abs(r_c - 9.0) < 0.6 and kind != "PLANE"
         end = kind == "PLANE"
@@ -514,6 +519,9 @@ def main(args):
         args = [a for a in args if a != "--lines"]
     for version in args or ["full", "lite"]:
         part, end_x = build(version)
+        label = os.environ.get("SUBBY_VERSION")  # a release build engraves its version
+        if label:
+            part = stamp(part, label, end_x, hull_r)
         out.mkdir(exist_ok=True)
         step = out / f"subby_{version}.step"
         cq.exporters.export(part, str(step))
