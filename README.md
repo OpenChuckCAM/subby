@@ -1,6 +1,6 @@
 # Subby
 
-![Subby Full, seen from its starboard side: a submarine with a drafted conning tower and periscope, four portholes, a dive plane, the name SUBBY engraved low on the hull, a rope-band groove on the stern and a three-blade propeller](images/subby_full.png)
+![Subby Full from the starboard bow: a submarine with a drafted conning tower and periscope, four portholes, a dive plane, the name SUBBY engraved low on the hull and a three-blade propeller at the stern](images/subby_full.png)
 
 **A benchmark part for 4-axis (XYZA) CNC machining.** Subby is a small submarine, like a benchy but for a rotary axis. Each feature tests one behaviour of the machine and its CAM, and most can be checked with calipers, so results can be compared between machines, materials and software versions.
 
@@ -17,7 +17,7 @@ It was designed with and for [OpenChuckCAM](https://github.com/OpenChuckCAM/Open
 | Features | Hull, rope band, keel flat, portholes | Adds conning tower and fairing, periscope, dive planes, propeller, name and tagline |
 | Use it for | A first test of simultaneous XYZA motion | The full set |
 
-![Subby Lite](images/subby_lite.png)
+![Subby Lite from the starboard bow: the same lobed hull, rope band and portholes, with no tower, dive planes or propeller](images/subby_lite.png)
 
 ## What each feature tests
 
@@ -35,6 +35,17 @@ It was designed with and for [OpenChuckCAM](https://github.com/OpenChuckCAM/Open
 | Tagline, "part of OpenChuckCAM" engraved in single-stroke text on the port side | Single-line V engraving at constant depth on a curved surface |
 
 A reversed A direction shows up at once: the propeller's twist flips, the odd porthole moves to the other side, and the name and tagline are mirrored.
+
+### Views of Subby Full
+
+![Subby Full side profile from starboard, bow to the right](images/subby_full_side.png)
+
+| | |
+| --- | --- |
+| ![The port side from the stern quarter, with the tagline low on the hull](images/subby_full_port.png) | ![The stern: the three right-hand blades, the hub and the rope-band groove](images/subby_full_stern.png) |
+| Port side, with the tagline and the single port porthole | Stern: propeller blades, hub and rope band |
+| ![Close-up of the name SUBBY engraved on the starboard side](images/subby_full_name.png) | ![Close-up of "part of OpenChuckCAM" in single-stroke text on the port side](images/subby_full_tagline.png) |
+| The name, engraved 0.15 mm deep | The tagline, single-stroke V grooves 0.2 mm deep |
 
 The full design, dimensions, operations and a results sheet to fill in after a cut are in **[SPEC.md](SPEC.md)**.
 
