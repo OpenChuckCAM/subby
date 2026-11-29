@@ -13,13 +13,13 @@ doesn't is a patch. The rules for keeping it are in [CONTRIBUTING.md](CONTRIBUTI
 
 ## [Unreleased]
 
+## [0.1.0]
+
+First proposed design: Subby Lite and Subby Full as STEP and STL, with their spec and source.
+
 ### Added
 
 - Release workflow: pushing a `v*` tag builds the STEP and STL files for both versions,
   engraves the version on the part, and publishes them on a GitHub release with these notes.
 - CI: licensing, Python and model-build checks on every change, and a check that nothing
   intrudes on the area reserved for the version mark.
-
-## [0.1.0]
-
-First proposed design: Subby Lite and Subby Full as STEP and STL, with their spec and source.
