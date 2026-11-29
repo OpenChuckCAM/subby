@@ -49,6 +49,8 @@ The full design, dimensions, operations and a results sheet to fill in after a c
 | `check_surface.py` | Measures the hull against its formula (slow: about 40 minutes) |
 | `build_step_project.py`, `openchuck_project.py` | Build the OpenChuckCAM reference project with `openchuck-cli` |
 | `SPEC.md` | The design specification and results sheet |
+| `CHANGELOG.md`, `CONTRIBUTING.md` | What changed in each release, and the rules for keeping it |
+| `version_mark.py`, `check_keepout.py` | The engraved version, and the check that keeps its area clear |
 
 ## Rebuilding the models
 
