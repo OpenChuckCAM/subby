@@ -10,7 +10,8 @@ STEP file, which are the importer's numbering.
     python build_step_project.py <openchuck-cli> <tool library folder> [project folder]
 
 SUBBY_SETUPS (full,lite), SUBBY_SKIP (operation names) and SUBBY_NO_VALIDATE
-narrow or speed up a run while testing.
+narrow or speed up a run while testing; SUBBY_MODELS reads the models from
+another folder, such as one written by `subby_cq.py --out`.
 """
 import json
 import os
@@ -34,9 +35,16 @@ DRILL = dict(feed=120.0, plunge_feed=120.0, peck_depth=1.0)
 FLANK = dict(feed=360.0, plunge_feed=100.0, tolerance=0.01)
 NAME = dict(feed=240.0, plunge_feed=100.0, stepover=0.1, tolerance=0.01, mode="engrave",
             line_width=0.18)
+# Edge following puts the tip a depth below the edge. A grooved model's edges
+# are the centre lines of the groove bottoms, already 0.2 deep, and the depth
+# must be above zero, so the tip runs 0.001 below them; a model with the
+# tagline as lines on the hull is cut the full 0.2.
+TAGLINE = dict(feed=240.0, plunge_feed=100.0, stepover=0.1, tolerance=0.01, mode="engrave",
+               depth=0.001)
+TAGLINE_LINES = dict(TAGLINE, depth=0.2)
 
 
-def write_set(project, set_id, order, name, model, key, members):
+def write_set(project, set_id, order, name, model, key, members, keep_tangent=False):
     model_id, hashed = model
     body = [
         f"schema = {SCHEMA}",
@@ -46,6 +54,7 @@ def write_set(project, set_id, order, name, model, key, members):
         f'model = "{model_id}"',
         f'model_hash = "{hashed}"',
         "descriptors = []",
+        *(["keep_tangent_edges = true"] if keep_tangent else []),
         "",
         "[target]",
         f"{key} = [",
@@ -63,8 +72,11 @@ def add_sets(project, prefix, model, ids_file):
     ids = {}
     for order, (kind, members) in enumerate(found.items()):
         set_id = stable_id(prefix, "step set", kind)
-        key = "edges" if kind == "name outlines" else "faces"
-        write_set(project, set_id, order, f"{prefix} {kind}", model, key, members)
+        key = "edges" if kind in ("name outlines", "tagline strokes") else "faces"
+        # A groove's centre line lies between the two halves of its flat
+        # bottom, which meet without a turn: only kept with tangent edges.
+        write_set(project, set_id, order, f"{prefix} {kind}", model, key, members,
+                  keep_tangent=kind == "tagline strokes")
         ids[kind] = set_id
     print(prefix, {k: len(v) for k, v in found.items()})
     return ids
@@ -79,14 +91,15 @@ def main():
         shutil.rmtree(project)
     cli(exe, "new", project, "--name", "Subby reference (STEP)")
     cli(exe, "machine", project, "makera-z1")
-    models = {v: import_model(exe, project, HERE / "models" / f"subby_{v}.step") for v in wanted}
+    folder = Path(os.environ.get("SUBBY_MODELS", HERE / "models"))
+    models = {v: import_model(exe, project, folder / f"subby_{v}.step") for v in wanted}
     for tool in ("6 mm flat", "3 mm ball", "60 degree V", "Tapered ball r0.5 5 deg", "3 mm drill"):
         cli(exe, "tool", project, tool, "--add", "--library", library)
 
     # A setup's frame starts at the machine's rotary reference point, so the
     # stock starts at X 0 and the part is offset along it; G54 X0 stays at the
     # model's X 0, 16 mm from the jaws. The tab joins the held stock to the
-    # nose's flat. RC2's Facing refuses a STEP part (it checks completion only on
+    # nose's flat. 0.55.0's Facing refuses a STEP part (it checks completion only on
     # exact mesh triangles), so the bar is cut to length: it ends flush with the
     # hub's end flat, at model X 69.956 (Full) or 59.956 (Lite).
     stock = {"full": "cylinder=44,105.956,0", "lite": "cylinder=32,95.956,0"}
@@ -101,7 +114,7 @@ def main():
     taper, drill = tools["Tapered ball r0.5 5 deg"], tools["3 mm drill"]
     for v in wanted:
         prefix = names[v].split()[-1]
-        sets = add_sets(project, prefix, model_hash(project, models[v]), HERE / "models" / f"subby_{v}.ids.json")
+        sets = add_sets(project, prefix, model_hash(project, models[v]), folder / f"subby_{v}.ids.json")
         s = setup_id(project, names[v])
         steps = [
             ("Rough", "rotary_roughing", flat, [], ROUGH, RPM),
@@ -113,6 +126,8 @@ def main():
             steps += [
                 ("Tower and fairing", "axial_finishing", ball, ["tower"], FINE, RPM),
                 ("Name", "edge_following", vee, ["name outlines"], NAME, RPM),
+                ("Tagline", "edge_following", vee, ["tagline strokes"],
+                 TAGLINE if "tagline" in sets else TAGLINE_LINES, RPM),
                 ("Propeller flanks", "swarf", taper, ["propeller flanks"], FLANK, RPM),
                 ("Propeller tips", "simultaneous_finishing", ball, ["propeller tips"], HULL, RPM),
                 ("Dive planes", "simultaneous_finishing", ball, ["planes"], HULL, RPM),

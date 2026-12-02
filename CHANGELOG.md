@@ -13,6 +13,23 @@ doesn't is a patch. The rules for keeping it are in [CONTRIBUTING.md](CONTRIBUTI
 
 ## [Unreleased]
 
+### Added
+
+- Subby Full: "part of OpenChuckCAM" engraved in single-stroke text on the lower port side
+  (X 17 to 45, θ 225°), the mirror of the name. Each stroke is a 60° V groove 0.2 mm deep with a
+  0.1 mm flat bottom, the section a V-bit with a 0.1 mm tip cuts. Its faces and stroke centre
+  lines are in `subby_full.ids.json` as `tagline` and `tagline strokes`.
+- Reference project: a Tagline edge-following operation on the stroke centre lines.
+- `subby_cq.py --lines` builds the tagline as curves on the hull instead of grooves, and
+  `--out FOLDER` writes the models somewhere other than `models/`.
+
+### Changed
+
+- Release builds no longer run a clean-up pass after engraving the version, which merged the
+  tagline grooves' split floors and lost 8 of their 107 centre lines.
+- The reference project targets OpenChuckCAM 0.55.0, and links follow its move to
+  `OpenChuckCAM/OpenChuckCAM`.
+
 ## [0.1.0]
 
 First proposed design: Subby Lite and Subby Full as STEP and STL, with their spec and source.
