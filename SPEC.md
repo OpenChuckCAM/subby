@@ -137,7 +137,7 @@ Also record the machine, firmware, material, software version, cut time and the 
 | Rapid moves removing material | None | Pass (OpenChuckCAM/OpenChuckCAM#801 is closed) |
 | Deepest overcut in simulation | 0.090 mm, at a blade tip; limit is one 0.1 mm cell | Pass, but the cell can't confirm the 0.01 tolerance |
 | Propeller flanks | Tip held back 0.5 mm to clear the hub, 0.03 mm left on the flanks for their twist | Leaves a strip about 0.5 mm wide at each blade root |
-| Facing the free end | Refused on Full and Lite: "face 17: bounding it needs more points than the work limit allows". Face 17 is in a porthole | **Fail**; cut the bar to length instead |
+| Facing the free end | Refused on Full and Lite: "face 17: bounding it needs more points than the work limit allows". Face 17 is a porthole face on Full and a hull face on Lite | **Fail**; cut the bar to length instead |
 
 **STL project, nightly 0.44.0** (`eaeba831d`). This earlier run failed on rapids that remove material, since fixed. Two of its seven G-code files also fail the CLI's checks, which the owner judged expected behaviour. Don't run these programs. Only the Z1 post was run.
 

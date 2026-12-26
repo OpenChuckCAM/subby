@@ -104,8 +104,8 @@ def main():
     # A setup's frame starts at the machine's rotary reference point, so the
     # stock starts at X 0 and the part is offset along it; G54 X0 stays at the
     # model's X 0, 16 mm from the jaws. The tab joins the held stock to the
-    # nose's flat. Facing refuses this STEP part (0.94.0 can't bound a porthole
-    # face), so the bar is cut to length: it ends flush with the
+    # nose's flat. Facing refuses this STEP part (0.94.0 can't bound its face 17),
+    # so the bar is cut to length: it ends flush with the
     # hub's end flat, at model X 69.956 (Full) or 59.956 (Lite).
     #
     # Newer builds read the stock's and tab's X from the work zero, 0.55.0 from the
