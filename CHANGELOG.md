@@ -30,6 +30,13 @@ doesn't is a patch. The rules for keeping it are in [CONTRIBUTING.md](CONTRIBUTI
 - The reference project targets OpenChuckCAM 0.55.0, and links follow its move to
   `OpenChuckCAM/OpenChuckCAM`.
 
+### Fixed
+
+- The reference project builds again with current OpenChuckCAM nightlies, which measure the
+  stock's and the tab's X from the work zero. Both stay where they were on the bar.
+- Reference project: the Propeller flanks operation no longer cuts up to 0.49 mm into the hub.
+  The tool stops 0.5 mm short of the blade roots, so a narrow strip is left there.
+
 ## [0.1.0]
 
 First proposed design: Subby Lite and Subby Full as STEP and STL, with their spec and source.
