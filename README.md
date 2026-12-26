@@ -94,10 +94,10 @@ This makes one project with a setup for each version, in oak on the Makera Z1 pr
 
 ## Status
 
-- **Facing a STEP part is refused** by OpenChuckCAM 0.55.0 ([OpenChuckCAM/OpenChuckCAM#800](https://github.com/OpenChuckCAM/OpenChuckCAM/issues/800)). Until it's fixed, cut and face the bar to length so it ends flush with the hub: 105.96 mm for Full, 95.96 mm for Lite, with 20 mm in the chuck.
-- **Rapid moves remove material** in the simulation of an earlier build ([OpenChuckCAM/OpenChuckCAM#801](https://github.com/OpenChuckCAM/OpenChuckCAM/issues/801)).
+- **Facing Subby's STEP model is refused.** OpenChuckCAM can face STEP parts since [OpenChuckCAM/OpenChuckCAM#800](https://github.com/OpenChuckCAM/OpenChuckCAM/issues/800), but nightly 0.94.0 still refuses both versions of Subby, because it can't bound one of the porthole faces. Until that's fixed, cut and face the bar to length so it ends flush with the hub: 105.96 mm for Full, 95.96 mm for Lite, with 20 mm in the chuck.
+- **Simulation:** on nightly 0.94.0, Full's roughing, tower and fairing, propeller and periscope simulate with no problems, with exact contact turned off for the propeller tips. The rapid moves that removed material in earlier builds are fixed ([OpenChuckCAM/OpenChuckCAM#801](https://github.com/OpenChuckCAM/OpenChuckCAM/issues/801)). Full's other operations, and all of Lite, haven't been simulated on that build.
 - **The name** is modelled into the part until OpenChuckCAM can engrave typed text ([OpenChuckCAM/OpenChuckCAM#749](https://github.com/OpenChuckCAM/OpenChuckCAM/issues/749)).
-- The reference project hasn't yet run cleanly end to end on 0.55.0, and no part has been cut.
+- The whole reference project hasn't yet run cleanly end to end, and no part has been cut.
 
 ## Licence
 
