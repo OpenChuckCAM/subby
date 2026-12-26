@@ -35,7 +35,9 @@ DRILL = dict(feed=120.0, plunge_feed=120.0, peck_depth=1.0)
 FLANK = dict(feed=360.0, plunge_feed=100.0, tolerance=0.01)
 # The tip rounds off 0.5 past the end of the flank, so without this it cuts 0.49 into
 # the hub. Held back by its radius, it leaves that strip at the blade's root.
-SWARF = dict(FLANK, tip_extension=-0.5)
+# The flank's twist makes the straight tool cut about 0.1 too deep at the blade's
+# tip, so 0.03 is left on.
+SWARF = dict(FLANK, tip_extension=-0.5, stock_to_leave=0.03)
 NAME = dict(feed=240.0, plunge_feed=100.0, stepover=0.1, tolerance=0.01, mode="engrave",
             line_width=0.18)
 # Edge following puts the tip a depth below the edge. A grooved model's edges

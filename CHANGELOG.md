@@ -36,6 +36,8 @@ doesn't is a patch. The rules for keeping it are in [CONTRIBUTING.md](CONTRIBUTI
   stock's and the tab's X from the work zero. Both stay where they were on the bar.
 - Reference project: the Propeller flanks operation no longer cuts up to 0.49 mm into the hub.
   The tool stops 0.5 mm short of the blade roots, so a narrow strip is left there.
+  It also leaves 0.03 mm on the flanks, which keeps the overcut from the blades' twist under
+  the simulation's 0.1 mm limit.
 
 ## [0.1.0]
 
