@@ -33,6 +33,11 @@ FINE = dict(BALL, stepover=0.3)
 KEEL = dict(feed=720.0, plunge_feed=150.0, stepover=2.4, tolerance=0.01, angles="180")
 DRILL = dict(feed=120.0, plunge_feed=120.0, peck_depth=1.0)
 FLANK = dict(feed=360.0, plunge_feed=100.0, tolerance=0.01)
+# The tip rounds off 0.5 past the end of the flank, so without this it cuts 0.49 into
+# the hub. Held back by its radius, it leaves that strip at the blade's root.
+# The flank's twist makes the straight tool cut about 0.1 too deep at the blade's
+# tip, so 0.03 is left on.
+SWARF = dict(FLANK, tip_extension=-0.5, stock_to_leave=0.03)
 NAME = dict(feed=240.0, plunge_feed=100.0, stepover=0.1, tolerance=0.01, mode="engrave",
             line_width=0.18)
 # Edge following puts the tip a depth below the edge. A grooved model's edges
@@ -99,15 +104,20 @@ def main():
     # A setup's frame starts at the machine's rotary reference point, so the
     # stock starts at X 0 and the part is offset along it; G54 X0 stays at the
     # model's X 0, 16 mm from the jaws. The tab joins the held stock to the
-    # nose's flat. 0.55.0's Facing refuses a STEP part (it checks completion only on
-    # exact mesh triangles), so the bar is cut to length: it ends flush with the
+    # nose's flat. Facing refuses this STEP part (0.94.0 can't bound its face 17),
+    # so the bar is cut to length: it ends flush with the
     # hub's end flat, at model X 69.956 (Full) or 59.956 (Lite).
+    #
+    # Newer builds read the stock's and tab's X from the work zero, 0.55.0 from the
+    # rotary reference point. With the work zero at 0 the two are the same, so it is
+    # moved to the part afterwards, which leaves the stock and the tab where they are.
     stock = {"full": "cylinder=44,105.956,0", "lite": "cylinder=32,95.956,0"}
     names = {"full": "Subby Full", "lite": "Subby Lite"}
     for v in wanted:
         cli(exe, "setup", project, "--new", names[v], "--part", models[v], "--stock", stock[v],
-            "--material", "oak", "--part-offset", "36", "--work-x", "36", "--held-start", "20",
+            "--material", "oak", "--part-offset", "36", "--work-x", "0", "--held-start", "20",
             "--tab", "frustum=20,16.5,18,6")
+        cli(exe, "setup", project, names[v], "--work-x", "36")
 
     tools = tool_ids(project)
     flat, ball, vee = tools["6 mm flat"], tools["3 mm ball"], tools["60 degree V"]
@@ -128,7 +138,7 @@ def main():
                 ("Name", "edge_following", vee, ["name outlines"], NAME, RPM),
                 ("Tagline", "edge_following", vee, ["tagline strokes"],
                  TAGLINE if "tagline" in sets else TAGLINE_LINES, RPM),
-                ("Propeller flanks", "swarf", taper, ["propeller flanks"], FLANK, RPM),
+                ("Propeller flanks", "swarf", taper, ["propeller flanks"], SWARF, RPM),
                 ("Propeller tips", "simultaneous_finishing", ball, ["propeller tips"], HULL, RPM),
                 ("Dive planes", "simultaneous_finishing", ball, ["planes"], HULL, RPM),
                 ("Periscope", "axial_finishing", taper, ["periscope"],
